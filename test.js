@@ -962,6 +962,23 @@ test('directiveToMarkdown()', async function (t) {
   )
 
   await t.test(
+    'should escape phrasing in the label of a directive (leaf)',
+    async function () {
+      assert.equal(
+        toMarkdown(
+          {
+            type: 'leafDirective',
+            name: 'a',
+            children: [{type: 'text', value: '*b* `c` d:e'}]
+          },
+          {extensions: [directiveToMarkdown()]}
+        ),
+        '::a[\\*b\\* \\`c\\` d\\:e]\n'
+      )
+    }
+  )
+
+  await t.test(
     'should serialize a directive (leaf) w/ EOLs in `attributes`',
     async function () {
       assert.equal(
@@ -1105,6 +1122,29 @@ test('directiveToMarkdown()', async function (t) {
           {extensions: [directiveToMarkdown()]}
         ),
         ':::a[b]\n:::\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should escape phrasing in the label of a directive (container)',
+    async function () {
+      assert.equal(
+        toMarkdown(
+          {
+            type: 'containerDirective',
+            name: 'a',
+            children: [
+              {
+                type: 'paragraph',
+                data: {directiveLabel: true},
+                children: [{type: 'text', value: '*b* `c` d:e'}]
+              }
+            ]
+          },
+          {extensions: [directiveToMarkdown()]}
+        ),
+        ':::a[\\*b\\* \\`c\\` d\\:e]\n:::\n'
       )
     }
   )
