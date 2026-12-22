@@ -1451,6 +1451,22 @@ test('directiveToMarkdown()', async function (t) {
     }
   )
 
+  await t.test(
+    'should escape a `:` in phrasing when preceded by an escaped character',
+    async function () {
+      assert.equal(
+        toMarkdown(
+          {
+            type: 'paragraph',
+            children: [{type: 'text', value: '*:a'}]
+          },
+          {extensions: [directiveToMarkdown()]}
+        ),
+        '\\*\\:a\n'
+      )
+    }
+  )
+
   await t.test('should not escape a `:` at a break', async function () {
     assert.equal(
       toMarkdown(
